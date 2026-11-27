@@ -87,8 +87,8 @@
 
 <script>
     const ADMIN_PASSWORD = "costa2026";
-    // ⚠️ ضع بيانات Cloudinary الخاصة بك من لوحة التحكم
-    const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME";
+    const CLOUDINARY_CLOUD_NAME = "kep4qjg";
+    // ⚠️ ضع اسم الـ Unsigned Upload Preset الذي أنشأته في Cloudinary هنا
     const CLOUDINARY_UPLOAD_PRESET = "YOUR_UNSIGNED_PRESET";
 
     let uploadMode = "file";
@@ -133,7 +133,7 @@
     const db = getDatabase(app);
 
     async function uploadFileToCloudinary(file) {
-        if (CLOUDINARY_CLOUD_NAME === "YOUR_CLOUD_NAME" || CLOUDINARY_UPLOAD_PRESET === "YOUR_UNSIGNED_PRESET") {
+        if (!CLOUDINARY_CLOUD_NAME || CLOUDINARY_UPLOAD_PRESET === "YOUR_UNSIGNED_PRESET") {
             throw new Error("MISSING_CLOUDINARY_CONFIG");
         }
         const formData = new FormData();
@@ -213,7 +213,7 @@
             alert("تم رفع الفيديو وإرساله إلى الموقع التاني بنجاح!");
         } catch (err) {
             if (err && err.message === "MISSING_CLOUDINARY_CONFIG") {
-                alert("أدخل CLOUDINARY_CLOUD_NAME و CLOUDINARY_UPLOAD_PRESET أولاً لتفعيل الرفع المباشر من الكمبيوتر.");
+                alert("أدخل CLOUDINARY_UPLOAD_PRESET أولاً لتفعيل الرفع المباشر من الكمبيوتر.");
             } else {
                 alert("حدث خطأ أثناء الرفع أو الحفظ، تأكد من إعدادات Cloudinary و Firebase.");
             }
