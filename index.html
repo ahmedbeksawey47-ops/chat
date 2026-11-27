@@ -1,914 +1,180 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Costa Chat - كوستا شات</title>
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  
-  <!-- Custom Tailwind Config for Strict Monochrome Theme -->
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            mono: {
-              black: '#0a0a0a',
-              dark: '#121212',
-              card: '#181818',
-              hover: '#222222',
-              border: '#2e2e2e',
-              lightBorder: '#e5e5e5',
-              gray: '#888888',
-              lightBg: '#f9f9f9',
-              lightCard: '#ffffff',
-              lightHover: '#f0f0f0'
-            }
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
-    
-    body {
-      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    /* Custom scrollbars */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #444444;
-      border-radius: 4px;
-    }
-    .light ::-webkit-scrollbar-thumb {
-      background: #cccccc;
-    }
-
-    /* Message animation */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .msg-anim {
-      animation: fadeIn 0.2s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
-    }
-
-    /* Ripple voice wave animation */
-    @keyframes pulseWave {
-      0%, 100% { height: 6px; }
-      50% { height: 18px; }
-    }
-    .wave-bar {
-      animation: pulseWave 1.2s infinite ease-in-out;
-    }
-    .wave-bar:nth-child(2) { animation-delay: 0.2s; }
-    .wave-bar:nth-child(3) { animation-delay: 0.4s; }
-    .wave-bar:nth-child(4) { animation-delay: 0.1s; }
-    .wave-bar:nth-child(5) { animation-delay: 0.3s; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل ورفع الفيديوهات | Costa Code (الموقع الرابع)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0b0f19; --card: #131b2e; --primary: #3b82f6; --accent: #06b6d4; --danger: #ef4444; --success: #10b981; --muted: #94a3b8; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background: var(--bg); color: white; padding: 20px; }
+        .container { max-width: 950px; margin: auto; }
+        #login-box { max-width: 400px; margin: 100px auto; background: var(--card); padding: 30px; border-radius: 16px; text-align: center; border: 1px solid #1e293b; }
+        input, select, textarea { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; }
+        button { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 1rem; }
+        .btn-primary { background: linear-gradient(45deg, var(--primary), var(--accent)); color: white; width: 100%; padding: 13px; }
+        .btn-danger { background: var(--danger); color: white; padding: 7px 14px; font-size: 0.9rem; }
+        #dashboard { display: none; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid #1e293b; padding-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .panel { background: var(--card); padding: 25px; border-radius: 16px; margin-bottom: 25px; border: 1px solid #1e293b; }
+        .panel h2 { color: var(--accent); margin-bottom: 15px; font-size: 1.4rem; }
+        label { display: block; margin-top: 8px; font-weight: 700; color: #e2e8f0; }
+        .hint { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+        .video-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 15px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; margin-right: 6px; }
+        .badge-python { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+        .badge-godot { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid #06b6d4; }
+    </style>
 </head>
-<body class="bg-mono-black text-white h-screen overflow-hidden antialiased select-none dark">
+<body>
+<div id="login-box">
+    <h2 style="color: var(--accent); margin-bottom: 10px;">تسجيل الفيديوهات - Costa Code</h2>
+    <p style="color: var(--muted); margin-bottom: 15px;">أدخل كلمة مرور الإدارة لرفع المحاضرات</p>
+    <input type="password" id="admin-pass" placeholder="كلمة المرور">
+    <button class="btn-primary" onclick="checkLogin()">دخول</button>
+</div>
 
-  <!-- APP CONTAINER -->
-  <div id="appContainer" class="flex h-full w-full bg-mono-black dark:bg-mono-black light:bg-mono-lightBg light:text-black transition-colors duration-200">
-
-    <!-- ==================== SIDEBAR ==================== -->
-    <div id="sidebar" class="w-full md:w-80 lg:w-96 flex flex-col border-l border-mono-border dark:border-mono-border light:border-mono-lightBorder shrink-0 h-full bg-mono-dark dark:bg-mono-dark light:bg-white transition-all">
-      
-      <!-- User Profile Header -->
-      <div class="p-3.5 border-b border-mono-border dark:border-mono-border light:border-mono-lightBorder flex items-center justify-between bg-mono-black/40 dark:bg-mono-black/40 light:bg-mono-lightBg">
-        <div class="flex items-center space-x-3 space-x-reverse cursor-pointer" onclick="openProfileModal()">
-          <div id="userAvatar" class="w-10 h-10 rounded-full bg-white text-black dark:bg-white dark:text-black light:bg-black light:text-white font-bold flex items-center justify-center text-base shadow border border-mono-border">
-            C
-          </div>
-          <div class="truncate">
-            <h2 id="userNameDisplay" class="font-bold text-sm text-white dark:text-white light:text-black truncate">جاري التحميل...</h2>
-            <p id="userPhoneDisplay" class="text-xs text-mono-gray font-mono truncate">0000000000</p>
-          </div>
-        </div>
-
-        <!-- Header Actions -->
-        <div class="flex items-center space-x-1 space-x-reverse">
-          <button onclick="openNewGroupModal()" title="إنشاء مجموعة جديدة" class="p-2 rounded-full hover:bg-mono-hover dark:hover:bg-mono-hover light:hover:bg-mono-lightHover text-mono-gray hover:text-white dark:hover:text-white light:hover:text-black transition">
-            <i class="fa-solid fa-users-rectangle text-lg"></i>
-          </button>
-          <button onclick="openAddContactModal()" title="إضافة جهة اتصال بالرقم" class="p-2 rounded-full hover:bg-mono-hover dark:hover:bg-mono-hover light:hover:bg-mono-lightHover text-mono-gray hover:text-white dark:hover:text-white light:hover:text-black transition">
-            <i class="fa-solid fa-user-plus text-lg"></i>
-          </button>
-          <button onclick="toggleTheme()" title="تغيير المظهر (أبيض / أسود)" class="p-2 rounded-full hover:bg-mono-hover dark:hover:bg-mono-hover light:hover:bg-mono-lightHover text-mono-gray hover:text-white dark:hover:text-white light:hover:text-black transition">
-            <i id="themeIcon" class="fa-solid fa-sun text-lg"></i>
-          </button>
-          <button onclick="logout()" title="تسجيل الخروج" class="p-2 rounded-full hover:bg-mono-hover text-red-400 transition">
-            <i class="fa-solid fa-right-from-bracket text-lg"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Navigation Tabs (جميع الدردشات / المجموعات) -->
-      <div class="flex border-b border-mono-border dark:border-mono-border light:border-mono-lightBorder bg-mono-card dark:bg-mono-card light:bg-mono-lightBg text-xs font-semibold">
-        <button id="tabAll" onclick="switchTab('all')" class="flex-1 py-2.5 text-center border-b-2 border-white dark:border-white light:border-black text-white dark:text-white light:text-black font-bold transition">
-          الكل <span id="badgeAllCount" class="mr-1 bg-white text-black dark:bg-white dark:text-black light:bg-black light:text-white px-1.5 py-0.5 rounded-full text-[10px]">0</span>
-        </button>
-        <button id="tabGroups" onclick="switchTab('groups')" class="flex-1 py-2.5 text-center border-b-2 border-transparent text-mono-gray hover:text-white dark:hover:text-white light:hover:text-black transition">
-          المجموعات <i class="fa-solid fa-users mr-1"></i>
-        </button>
-      </div>
-
-      <!-- Search Bar -->
-      <div class="p-2.5 border-b border-mono-border dark:border-mono-border light:border-mono-lightBorder">
-        <div class="relative flex items-center">
-          <i class="fa-solid fa-magnifying-glass absolute right-3 text-mono-gray text-xs"></i>
-          <input type="text" id="searchInput" oninput="filterChats()" placeholder="البحث برقم الهاتف أو الاسم..." class="w-full pr-9 pl-3 py-1.5 bg-mono-card dark:bg-mono-card light:bg-mono-lightBg border border-mono-border dark:border-mono-border light:border-mono-lightBorder rounded-lg text-xs text-white dark:text-white light:text-black focus:outline-none focus:border-white dark:focus:border-white light:focus:border-black transition">
-        </div>
-      </div>
-
-      <!-- Chat List Container -->
-      <div id="chatList" class="flex-1 overflow-y-auto divide-y divide-mono-border/50 dark:divide-mono-border/50 light:divide-mono-lightBorder">
-        <!-- Rendered dynamically -->
-      </div>
+<div class="container" id="dashboard">
+    <div class="header">
+        <h1>🎬 موقع تسجيل الفيديوهات (الموقع الرابع)</h1>
+        <span style="color: var(--success); font-weight: 700;">● يرسل مباشرة إلى الموقع التاني</span>
     </div>
-
-    <!-- ==================== MAIN CHAT PANEL ==================== -->
-    <div id="mainChat" class="flex-1 flex flex-col h-full bg-mono-black dark:bg-mono-black light:bg-white relative">
-      
-      <!-- Welcome Empty State -->
-      <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
-        <div class="w-20 h-20 rounded-full border-2 border-white dark:border-white light:border-black flex items-center justify-center text-3xl mb-4 shadow-xl">
-          <i class="fa-solid fa-[#000] fa-comments"></i>
-        </div>
-        <h1 class="text-2xl font-bold tracking-wider mb-2">Costa Chat</h1>
-        <p class="text-mono-gray text-xs max-w-sm leading-relaxed mb-6">
-          تطبيق المحادثة العصري بتصميم أحادي اللون (أسود وأبيض). اختر محادثة من القائمة أو أضف جهة اتصال جديدة برقم الهاتف للبدء.
-        </p>
-        <div class="flex space-x-3 space-x-reverse text-xs">
-          <button onclick="openAddContactModal()" class="px-4 py-2 border border-white dark:border-white light:border-black rounded-lg font-bold hover:bg-white hover:text-black dark:hover:bg-white dark:hover:text-black light:hover:bg-black light:hover:text-white transition">
-            <i class="fa-solid fa-user-plus ml-1.5"></i>إضافة جهة اتصال
-          </button>
-          <button onclick="openNewGroupModal()" class="px-4 py-2 bg-white text-black dark:bg-white dark:text-black light:bg-black light:text-white rounded-lg font-bold hover:opacity-90 transition">
-            <i class="fa-solid fa-users ml-1.5"></i>إنشاء مجموعة
-          </button>
-        </div>
-      </div>
-
-      <!-- Active Chat View (Hidden by default) -->
-      <div id="activeChatView" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-        
-        <!-- Active Chat Header -->
-        <div class="p-3 border-b border-mono-border dark:border-mono-border light:border-mono-lightBorder flex items-center justify-between bg-mono-dark dark:bg-mono-dark light:bg-mono-lightBg shrink-0">
-          <div class="flex items-center space-x-3 space-x-reverse">
-            <!-- Mobile back button -->
-            <button onclick="closeActiveChatMobile()" class="md:hidden p-1.5 text-mono-gray hover:text-white">
-              <i class="fa-solid fa-arrow-right text-lg"></i>
-            </button>
-            <div id="chatHeaderAvatar" class="w-10 h-10 rounded-full bg-white text-black font-bold flex items-center justify-center text-sm border border-mono-border shrink-0">
-              ?
-            </div>
-            <div class="truncate">
-              <h3 id="chatHeaderTitle" class="font-bold text-sm truncate">اسم المحادثة</h3>
-              <p id="chatHeaderSubtitle" class="text-[11px] text-mono-gray font-mono truncate">متصل الآن</p>
-            </div>
-          </div>
-
-          <!-- Actions -->
-          <div class="flex items-center space-x-1 space-x-reverse">
-            <button onclick="openChatInfoModal()" title="تفاصيل الدردشة والأرقام" class="p-2 text-mono-gray hover:text-white dark:hover:text-white light:hover:text-black transition">
-              <i class="fa-solid fa-circle-info text-lg"></i>
-            </button>
-            <button onclick="clearCurrentChatHistory()" title="مسح المحادثة" class="p-2 text-mono-gray hover:text-red-400 transition">
-              <i class="fa-solid fa-trash-can text-lg"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- Messages Scroll View -->
-        <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-mono-black dark:bg-mono-black light:bg-mono-lightBg">
-          <!-- Messages rendered dynamically -->
-        </div>
-
-        <!-- File / Voice Preview Bar (If attached) -->
-        <div id="attachmentPreview" class="hidden px-4 py-2 bg-mono-card dark:bg-mono-card light:bg-mono-lightCard border-t border-mono-border flex items-center justify-between text-xs">
-          <div class="flex items-center space-x-2 space-x-reverse truncate">
-            <i id="attachIcon" class="fa-solid fa-file"></i>
-            <span id="attachFileName" class="truncate font-mono">file.png</span>
-          </div>
-          <button onclick="cancelAttachment()" class="text-mono-gray hover:text-red-400 p-1">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <!-- Message Input Bar -->
-        <div class="p-3 border-t border-mono-border dark:border-mono-border light:border-mono-lightBorder bg-mono-dark dark:bg-mono-dark light:bg-white shrink-0">
-          <form id="messageForm" onsubmit="handleSendMessage(event)" class="flex items-center space-x-2 space-x-reverse">
-            
-            <!-- Attachment & Voice Buttons -->
-            <label class="p-2 text-mono-gray hover:text-white dark:hover:text-white light:hover:text-black cursor-pointer transition">
-              <i class="fa-solid fa-paperclip text-lg"></i>
-              <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(event)">
-            </label>
-
-            <button type="button" onclick="toggleVoiceRecording()" id="voiceRecordBtn" title="تسجيل صلب صائت" class="p-2 text-mono-gray hover:text-white dark:hover:text-white light:hover:text-black transition">
-              <i class="fa-solid fa-microphone text-lg"></i>
-            </button>
-
-            <!-- Text Input -->
-            <input type="text" id="messageInput" autocomplete="off" placeholder="اكتب رسالتك هنا..." class="flex-1 bg-mono-card dark:bg-mono-card light:bg-mono-lightBg border border-mono-border dark:border-mono-border light:border-mono-lightBorder rounded-xl px-4 py-2.5 text-xs text-white dark:text-white light:text-black focus:outline-none focus:border-white dark:focus:border-white light:focus:border-black transition">
-
-            <!-- Send Button -->
-            <button type="submit" class="p-2.5 bg-white text-black dark:bg-white dark:text-black light:bg-black light:text-white rounded-xl font-bold hover:opacity-90 transition flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-paper-plane text-xs"></i>
-            </button>
-          </form>
-        </div>
-
-      </div>
-
+    <div class="panel">
+        <h2>➕ تسجيل فيديو جديد وتوجيهه للواجهة المناسبة</h2>
+        <form id="video-form">
+            <label>اختر الواجهة التي سيظهر فيها الفيديو في الموقع التاني:</label>
+            <select id="video-track" required>
+                <option value="python">واجهة بايثون (Python)</option>
+                <option value="godot">واجهة صناعة الألعاب (Godot)</option>
+            </select>
+            <label>عنوان المحاضرة / الدرس:</label>
+            <input type="text" id="video-title" required placeholder="مثال: الحلقة 1 - أساسيات بايثون أو تحريك اللاعب في Godot">
+            <label>رابط الفيديو (YouTube أو Google Drive أو رابط مباشر):</label>
+            <div class="hint">يدعم روابط يوتيوب وروابط Google Drive وروابط MP4 المباشرة.</div>
+            <input type="url" id="video-url" required placeholder="https://www.youtube.com/watch?v=... أو https://youtu.be/...">
+            <label>وصف مختصر أو ملاحظات للطلاب (اختياري):</label>
+            <textarea id="video-desc" rows="2" placeholder="مثال: التطبيق العملي المطلوب بعد مشاهدة الفيديو"></textarea>
+            <button type="submit" class="btn-primary" id="save-video-btn">إرسال الفيديو إلى الموقع التاني</button>
+        </form>
     </div>
-
-  </div>
-
-  <!-- ==================== MODALS ==================== -->
-
-  <!-- 1. AUTHENTICATION MODAL (Phone & Name Registration) -->
-  <div id="authModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-    <div class="bg-mono-dark dark:bg-mono-dark light:bg-white border border-mono-border dark:border-mono-border light:border-mono-lightBorder w-full max-w-md rounded-2xl p-6 shadow-2xl text-center space-y-6">
-      <div class="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-white dark:border-white light:border-black text-2xl font-black mb-1">
-        C
-      </div>
-      <div>
-        <h2 class="text-xl font-bold tracking-tight">تسجيل الدخول - Costa Chat</h2>
-        <p class="text-xs text-mono-gray mt-1">أدخل اسمك ورقم هاتفك للبدء والتواصل مع أصدقائك مباشرة</p>
-      </div>
-
-      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4 text-right">
-        <div>
-          <label class="block text-xs font-semibold mb-1 text-mono-gray">الاسم بالكامل</label>
-          <input type="text" id="authName" required placeholder="مثال: أحمد محمد" class="w-full bg-mono-card dark:bg-mono-card light:bg-mono-lightBg border border-mono-border dark:border-mono-border light:border-mono-lightBorder rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-white dark:focus:border-white light:focus:border-black">
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold mb-1 text-mono-gray">رقم الهاتف (سيستخدم للوصول إليك)</label>
-
-          <input type="tel" id="authPhone" required placeholder="01012345678 أو +201012345678" class="w-full bg-mono-card dark:bg-mono-card light:bg-mono-lightBg border border-mono-border dark:border-mono-border light:border-mono-lightBorder rounded-xl px-4 py-2.5 text-xs font-mono focus:outline-none focus:border-white dark:focus:border-white light:focus:border-black">
-        </div>
-
-        <button type="submit" class="w-full py-3 bg-white text-black dark:bg-white dark:text-black light:bg-black light:text-white rounded-xl font-bold text-xs hover:opacity-90 transition shadow-lg">
-          دخول والتواصل الآن <i class="fa-solid fa-arrow-left mr-2"></i>
-        </button>
-      </form>
+    <div class="panel">
+        <h2>📚 الفيديوهات المسجلة والمرسلة للموقع التاني</h2>
+        <div id="videos-list">جاري تحميل الفيديوهات...</div>
     </div>
-  </div>
+</div>
 
-  <!-- 2. ADD CONTACT MODAL BY PHONE -->
-  <div id="addContactModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-mono-dark dark:bg-mono-dark light:bg-white border border-mono-border dark:border-mono-border light:border-mono-lightBorder w-full max-w-sm rounded-2xl p-5 space-y-4">
-      <div class="flex justify-between items-center border-b border-mono-border pb-3">
-        <h3 class="font-bold text-sm flex items-center gap-2">
-          <i class="fa-solid fa-user-plus text-xs"></i>
-          <span>إضافة جهة اتصال جديدة</span>
-        </h3>
-        <button onclick="closeModal('addContactModal')" class="text-mono-gray hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <form onsubmit="handleAddContactSubmit(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs text-mono-gray mb-1">الاسم</label>
-          <input type="text" id="contactNameInput" required placeholder="اسم الشخص" class="w-full bg-mono-card dark:bg-mono-card light:bg-mono-lightBg border border-mono-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-white">
-        </div>
-        <div>
-          <label class="block text-xs text-mono-gray mb-1">رقم الهاتف</label>
-          <input type="tel" id="contactPhoneInput" required placeholder="010XXXXXXXX" class="w-full bg-mono-card dark:bg-mono-card light:bg-mono-lightBg border border-mono-border rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:border-white">
-        </div>
-        <button type="submit" class="w-full py-2.5 bg-white text-black dark:bg-white dark:text-black light:bg-black light:text-white rounded-lg font-bold text-xs hover:opacity-90">
-          حفظ وبدء المحادثة
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 3. CREATE GROUP MODAL -->
-  <div id="newGroupModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-mono-dark dark:bg-mono-dark light:bg-white border border-mono-border dark:border-mono-border light:border-mono-lightBorder w-full max-w-md rounded-2xl p-5 space-y-4">
-      <div class="flex justify-between items-center border-b border-mono-border pb-3">
-        <h3 class="font-bold text-sm flex items-center gap-2">
-          <i class="fa-solid fa-users-rectangle text-xs"></i>
-          <span>إنشاء مجموعة جديدة (Group)</span>
-        </h3>
-        <button onclick="closeModal('newGroupModal')" class="text-mono-gray hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <form onsubmit="handleCreateGroupSubmit(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs text-mono-gray mb-1">اسم المجموعة</label>
-          <input type="text" id="groupNameInput" required placeholder="مثال: مجموعة الكورس / الأصدقاء" class="w-full bg-mono-card dark:bg-mono-card light:bg-mono-lightBg border border-mono-border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-white">
-        </div>
-
-        <div>
-          <label class="block text-xs text-mono-gray mb-1">حدد الأعضاء (من جهات اتصالك المسجلة):</label>
-          <div id="groupMembersList" class="max-h-40 overflow-y-auto space-y-1 bg-mono-card p-2 rounded-lg border border-mono-border text-xs">
-            <!-- Checkboxes generated dynamically -->
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-mono-gray mb-1">أو إضافة أعضاء بأرقام هواتف جديدة (مفصولة بفواصل):</label>
-          <input type="text" id="extraGroupPhones" placeholder="01011111111, 01022222222" class="w-full bg-mono-card dark:bg-mono-card light:bg-mono-lightBg border border-mono-border rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:border-white">
-        </div>
-
-        <button type="submit" class="w-full py-2.5 bg-white text-black dark:bg-white dark:text-black light:bg-black light:text-white rounded-lg font-bold text-xs hover:opacity-90">
-          إنشاء المجموعة الآن
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 4. CHAT INFO & NUMBERS MODAL -->
-  <div id="chatInfoModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-mono-dark dark:bg-mono-dark light:bg-white border border-mono-border dark:border-mono-border light:border-mono-lightBorder w-full max-w-md rounded-2xl p-5 space-y-4">
-      <div class="flex justify-between items-center border-b border-mono-border pb-3">
-        <h3 class="font-bold text-sm flex items-center gap-2">
-          <i class="fa-solid fa-address-book text-xs"></i>
-          <span id="infoModalTitle">تفاصيل المحادثة والأرقام</span>
-        </h3>
-        <button onclick="closeModal('chatInfoModal')" class="text-mono-gray hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <div id="infoModalContent" class="space-y-3 text-xs">
-        <!-- Rendered info -->
-      </div>
-    </div>
-  </div>
-
-  <!-- JAVASCRIPT LOGIC -->
-  <script>
-    // BROADCAST CHANNEL FOR MULTI-TAB REAL-TIME SYNC
-    const broadcast = new BroadcastChannel('costa_chat_channel');
-
-    // STATE MANAGEMENT
-    let currentUser = JSON.parse(localStorage.getItem('costa_current_user')) || null;
-    let chats = JSON.parse(localStorage.getItem('costa_chats')) || [];
-    let contacts = JSON.parse(localStorage.getItem('costa_contacts')) || [];
-    let activeChatId = null;
-    let activeTab = 'all'; // 'all' or 'groups'
-    let currentAttachment = null;
-    let isRecording = false;
-
-    // AUDIO NOTIFICATION SYNTHESIZER (Web Audio API)
-    function playNotificationSound() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5 note
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1); // A5 note
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.25);
-      } catch (e) {
-        console.log('Audio Context restricted', e);
-      }
-    }
-
-    // INITIALIZATION
-    window.onload = function() {
-      if (!currentUser) {
-        document.getElementById('authModal').classList.remove('hidden');
-      } else {
-        document.getElementById('authModal').classList.add('hidden');
-        initUserView();
-      }
-
-      // Listen for broadcasts from other tabs
-      broadcast.onmessage = (event) => {
-        const { type, data } = event.data;
-        if (type === 'NEW_MESSAGE') {
-          handleIncomingBroadcastMessage(data);
+<script>
+    const ADMIN_PASSWORD = "costa2026";
+    function checkLogin() {
+        if (document.getElementById("admin-pass").value === ADMIN_PASSWORD) {
+            document.getElementById("login-box").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+        } else {
+            alert("كلمة المرور غير صحيحة!");
         }
-      };
+    }
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "costa-code.firebaseapp.com",
+        databaseURL: "https://costa-code-default-rtdb.firebaseio.com",
+        projectId: "costa-code",
+        storageBucket: "costa-code.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
     };
 
-    function initUserView() {
-      document.getElementById('userNameDisplay').innerText = currentUser.name;
-      document.getElementById('userPhoneDisplay').innerText = currentUser.phone;
-      document.getElementById('userAvatar').innerText = currentUser.name.charAt(0).toUpperCase();
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
-      renderChatList();
-    }
-
-    // AUTHENTICATION LOGIC
-    function handleAuthSubmit(e) {
-      e.preventDefault();
-      const name = document.getElementById('authName').value.trim();
-      const phone = document.getElementById('authPhone').value.trim().replace(/\s+/g, '');
-
-      if (!name || !phone) return;
-
-      currentUser = { name, phone };
-      localStorage.setItem('costa_current_user', JSON.stringify(currentUser));
-      document.getElementById('authModal').classList.add('hidden');
-      
-      initUserView();
-    }
-
-    function logout() {
-      if (confirm('هل أنت تأكد من تسجيل الخروج؟')) {
-        localStorage.removeItem('costa_current_user');
-        location.reload();
-      }
-    }
-
-    // THEME TOGGLE
-    function toggleTheme() {
-      const body = document.body;
-      const themeIcon = document.getElementById('themeIcon');
-      if (body.classList.contains('dark')) {
-        body.classList.remove('dark');
-        body.classList.add('light');
-        themeIcon.className = 'fa-solid fa-moon text-lg';
-      } else {
-        body.classList.remove('light');
-        body.classList.add('dark');
-        themeIcon.className = 'fa-solid fa-sun text-lg';
-      }
-    }
-
-    // CHAT & CONTACT MANAGEMENT
-    function saveChats() {
-      localStorage.setItem('costa_chats', JSON.stringify(chats));
-    }
-
-    function saveContacts() {
-      localStorage.setItem('costa_contacts', JSON.stringify(contacts));
-    }
-
-    function handleAddContactSubmit(e) {
-      e.preventDefault();
-      const name = document.getElementById('contactNameInput').value.trim();
-      const phone = document.getElementById('contactPhoneInput').value.trim().replace(/\s+/g, '');
-
-      if (!name || !phone) return;
-
-      // Save Contact
-      if (!contacts.some(c => c.phone === phone)) {
-        contacts.push({ name, phone });
-        saveContacts();
-      }
-
-      // Check if chat exists or create new
-      let existingChat = chats.find(c => !c.isGroup && c.targetPhone === phone);
-      if (!existingChat) {
-        existingChat = {
-          id: 'chat_' + Date.now(),
-          isGroup: false,
-          name: name,
-          targetPhone: phone,
-          unreadCount: 0,
-          messages: []
-        };
-        chats.push(existingChat);
-        saveChats();
-      }
-
-      closeModal('addContactModal');
-      renderChatList();
-      selectChat(existingChat.id);
-    }
-
-    function handleCreateGroupSubmit(e) {
-      e.preventDefault();
-      const groupName = document.getElementById('groupNameInput').value.trim();
-      if (!groupName) return;
-
-      const members = [{ name: currentUser.name, phone: currentUser.phone }];
-
-      // Add checked contacts
-      const checkboxes = document.querySelectorAll('.group-member-cb:checked');
-      checkboxes.forEach(cb => {
-        members.push({ name: cb.dataset.name, phone: cb.dataset.phone });
-      });
-
-      // Add extra manual phones
-      const extraPhones = document.getElementById('extraGroupPhones').value.split(',');
-      extraPhones.forEach(p => {
-        const cleanP = p.trim();
-        if (cleanP && !members.some(m => m.phone === cleanP)) {
-          members.push({ name: 'عضو (' + cleanP.slice(-4) + ')', phone: cleanP });
+    function normalizeVideoUrl(rawUrl) {
+        const url = rawUrl.trim();
+        const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        if (ytMatch && ytMatch[1]) {
+            return { type: "embed", embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}`, originalUrl: url };
         }
-      });
-
-      const newGroup = {
-        id: 'group_' + Date.now(),
-        isGroup: true,
-        name: groupName,
-        members: members,
-        unreadCount: 0,
-        messages: []
-      };
-
-      chats.push(newGroup);
-      saveChats();
-
-      closeModal('newGroupModal');
-      renderChatList();
-      selectChat(newGroup.id);
-    }
-
-    // RENDER SIDEBAR CHAT LIST
-    function renderChatList() {
-      const chatListEl = document.getElementById('chatList');
-      chatListEl.innerHTML = '';
-
-      const query = document.getElementById('searchInput').value.toLowerCase();
-
-      let filteredChats = chats.filter(c => {
-        if (activeTab === 'groups' && !c.isGroup) return false;
-        if (query) {
-          const matchName = c.name.toLowerCase().includes(query);
-          const matchPhone = c.targetPhone && c.targetPhone.includes(query);
-          return matchName || matchPhone;
+        const driveMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+        if (driveMatch && driveMatch[1]) {
+            return { type: "embed", embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview`, originalUrl: url };
         }
-        return true;
-      });
-
-      if (filteredChats.length === 0) {
-        chatListEl.innerHTML = `
-          <div class="p-6 text-center text-mono-gray text-xs">
-            لا توجد محادثات حتى الآن.<br>اضغط على + لإضافة جهة اتصال جديدة.
-          </div>
-        `;
-        return;
-      }
-
-      filteredChats.forEach(chat => {
-        const isActive = chat.id === activeChatId;
-        const lastMsg = chat.messages[chat.messages.length - 1];
-        const timeStr = lastMsg ? lastMsg.time : '';
-        const previewText = lastMsg ? (lastMsg.type === 'voice' ? '🎤 تسجيل صوتي' : (lastMsg.type === 'file' ? '📁 ملف مرفق' : lastMsg.text)) : 'لا توجد رسائل بعد';
-
-        const item = document.createElement('div');
-        item.className = `p-3 flex items-center space-x-3 space-x-reverse cursor-pointer transition ${isActive ? 'bg-white/10 dark:bg-white/10 light:bg-black/5 font-semibold' : 'hover:bg-mono-hover dark:hover:bg-mono-hover light:hover:bg-mono-lightHover'}`;
-        item.onclick = () => selectChat(chat.id);
-
-        item.innerHTML = `
-          <div class="w-11 h-11 rounded-full ${chat.isGroup ? 'bg-black text-white dark:bg-black dark:text-white light:bg-mono-card light:text-white' : 'bg-white text-black dark:bg-white dark:text-black light:bg-black light:text-white'} font-bold flex items-center justify-center text-sm border border-mono-border shrink-0">
-            ${chat.isGroup ? '<i class="fa-solid fa-users"></i>' : chat.name.charAt(0).toUpperCase()}
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex justify-between items-center mb-0.5">
-              <h4 class="font-bold text-xs truncate text-white dark:text-white light:text-black">${chat.name}</h4>
-              <span class="text-[10px] text-mono-gray font-mono">${timeStr}</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <p class="text-[11px] text-mono-gray truncate font-normal">${previewText}</p>
-              ${chat.unreadCount > 0 ? `<span class="bg-white text-black dark:bg-white dark:text-black light:bg-black light:text-white font-bold text-[10px] px-1.5 py-0.2 rounded-full">${chat.unreadCount}</span>` : ''}
-            </div>
-          </div>
-        `;
-
-        chatListEl.appendChild(item);
-      });
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      document.getElementById('tabAll').className = tab === 'all' ? 'flex-1 py-2.5 text-center border-b-2 border-white dark:border-white light:border-black text-white dark:text-white light:text-black font-bold transition' : 'flex-1 py-2.5 text-center border-b-2 border-transparent text-mono-gray hover:text-white transition';
-      document.getElementById('tabGroups').className = tab === 'groups' ? 'flex-1 py-2.5 text-center border-b-2 border-white dark:border-white light:border-black text-white dark:text-white light:text-black font-bold transition' : 'flex-1 py-2.5 text-center border-b-2 border-transparent text-mono-gray hover:text-white transition';
-      renderChatList();
-    }
-
-    function filterChats() {
-      renderChatList();
-    }
-
-    // SELECT AND OPEN ACTIVE CHAT
-    function selectChat(chatId) {
-      activeChatId = chatId;
-      const chat = chats.find(c => c.id === chatId);
-      if (!chat) return;
-
-      chat.unreadCount = 0;
-      saveChats();
-
-      document.getElementById('emptyChatState').classList.add('hidden');
-      document.getElementById('activeChatView').classList.remove('hidden');
-
-      // Update Header
-      document.getElementById('chatHeaderTitle').innerText = chat.name;
-      document.getElementById('chatHeaderSubtitle').innerText = chat.isGroup ? `${chat.members.length} أعضاء` : (chat.targetPhone || 'متصل الآن');
-      document.getElementById('chatHeaderAvatar').innerHTML = chat.isGroup ? '<i class="fa-solid fa-users"></i>' : chat.name.charAt(0).toUpperCase();
-
-      renderMessages();
-      renderChatList();
-
-      // Mobile responsive toggle
-      if (window.innerWidth < 768) {
-        document.getElementById('sidebar').classList.add('hidden');
-      }
-    }
-
-    function closeActiveChatMobile() {
-      document.getElementById('sidebar').classList.remove('hidden');
-      document.getElementById('activeChatView').classList.add('hidden');
-      document.getElementById('emptyChatState').classList.remove('hidden');
-    }
-
-    // RENDER MESSAGES IN ACTIVE CHAT
-    function renderMessages() {
-      const container = document.getElementById('messagesContainer');
-      container.innerHTML = '';
-
-      const chat = chats.find(c => c.id === activeChatId);
-      if (!chat) return;
-
-      chat.messages.forEach((msg, index) => {
-        const isMine = msg.senderPhone === currentUser.phone;
-        const msgDiv = document.createElement('div');
-        msgDiv.className = `flex flex-col ${isMine ? 'items-start' : 'items-end'} msg-anim`;
-
-        let contentHtml = '';
-
-        if (msg.type === 'text') {
-          contentHtml = `<p class="text-xs leading-relaxed break-words">${msg.text}</p>`;
-        } else if (msg.type === 'voice') {
-          contentHtml = `
-            <div class="flex items-center space-x-3 space-x-reverse py-1">
-              <button onclick="playVoiceSimulation(this)" class="w-8 h-8 rounded-full bg-black text-white dark:bg-black dark:text-white light:bg-white light:text-black flex items-center justify-center text-xs">
-                <i class="fa-solid fa-play"></i>
-              </button>
-              <div class="flex items-center space-x-1">
-                <div class="w-1 h-3 bg-current rounded-full wave-bar"></div>
-                <div class="w-1 h-4 bg-current rounded-full wave-bar"></div>
-                <div class="w-1 h-2 bg-current rounded-full wave-bar"></div>
-                <div class="w-1 h-5 bg-current rounded-full wave-bar"></div>
-              </div>
-              <span class="text-[10px] font-mono opacity-80">0:05</span>
-            </div>
-          `;
-        } else if (msg.type === 'file') {
-          contentHtml = `
-            <div class="flex items-center space-x-2 space-x-reverse p-1.5 border border-mono-border rounded-lg bg-black/20">
-              <i class="fa-solid fa-file text-sm"></i>
-              <span class="text-xs font-mono truncate max-w-[150px]">${msg.fileName}</span>
-            </div>
-          `;
+        if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+            return { type: "video", embedUrl: url, originalUrl: url };
         }
-
-        // Message Bubble
-        msgDiv.innerHTML = `
-          <div class="max-w-[80%] rounded-2xl p-3 shadow-sm border ${isMine ? 'bg-white text-black dark:bg-white dark:text-black light:bg-black light:text-white border-white' : 'bg-mono-card text-white dark:bg-mono-card dark:text-white light:bg-mono-lightBg light:text-black border-mono-border'}">
-            ${chat.isGroup && !isMine ? `<div class="text-[10px] font-bold text-mono-gray mb-1">${msg.senderName} (${msg.senderPhone})</div>` : ''}
-            ${contentHtml}
-            <div class="flex items-center justify-end space-x-1 text-[9px] opacity-70 mt-1 font-mono">
-              <span>${msg.time}</span>
-              ${isMine ? '<i class="fa-solid fa-check-double text-[10px]"></i>' : ''}
-            </div>
-          </div>
-          <!-- Reactions -->
-          <div class="flex space-x-1 text-[10px] mt-0.5 px-1 opacity-80">
-            <button onclick="addReaction(${index}, '❤️')" class="hover:scale-125 transition">❤️</button>
-            <button onclick="addReaction(${index}, '👍')" class="hover:scale-125 transition">👍</button>
-            ${msg.reaction ? `<span class="bg-mono-card border border-mono-border px-1 rounded-full text-[10px]">${msg.reaction}</span>` : ''}
-          </div>
-        `;
-
-        container.appendChild(msgDiv);
-      });
-
-      container.scrollTop = container.scrollHeight;
+        return { type: "embed", embedUrl: url, originalUrl: url };
     }
 
-    // SEND MESSAGE HANDLER
-    function handleSendMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById('messageInput');
-      const text = input.value.trim();
+    document.getElementById("video-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("save-video-btn");
+        btn.innerText = "جاري إرسال الفيديو...";
+        btn.disabled = true;
 
-      if (!text && !currentAttachment && !isRecording) return;
+        try {
+            const track = document.getElementById("video-track").value;
+            const title = document.getElementById("video-title").value.trim();
+            const rawUrl = document.getElementById("video-url").value.trim();
+            const desc = document.getElementById("video-desc").value.trim();
+            const parsed = normalizeVideoUrl(rawUrl);
 
-      const chat = chats.find(c => c.id === activeChatId);
-      if (!chat) return;
+            await push(ref(db, "videos"), {
+                track,
+                title,
+                description: desc,
+                originalUrl: parsed.originalUrl,
+                embedUrl: parsed.embedUrl,
+                playerType: parsed.type,
+                createdAt: new Date().toISOString()
+            });
 
-      const timeNow = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-
-      let newMsg = {
-        senderName: currentUser.name,
-        senderPhone: currentUser.phone,
-        time: timeNow,
-        type: 'text',
-        text: text
-      };
-
-      if (currentAttachment) {
-        newMsg.type = 'file';
-        newMsg.fileName = currentAttachment.name;
-        cancelAttachment();
-      } else if (isRecording) {
-        newMsg.type = 'voice';
-        isRecording = false;
-        document.getElementById('voiceRecordBtn').classList.remove('text-red-500', 'animate-pulse');
-      }
-
-      chat.messages.push(newMsg);
-      saveChats();
-
-      input.value = '';
-      renderMessages();
-      renderChatList();
-
-      // BROADCAST MESSAGE TO OTHER OPEN TABS / USERS
-      broadcast.postMessage({
-        type: 'NEW_MESSAGE',
-        data: {
-          chatId: chat.id,
-          targetPhone: chat.targetPhone,
-          isGroup: chat.isGroup,
-          groupMembers: chat.members,
-          message: newMsg
+            document.getElementById("video-form").reset();
+            alert("تم تسجيل الفيديو بنجاح ووصل إلى الموقع التاني!");
+        } catch (err) {
+            alert("حدث خطأ أثناء إرسال الفيديو، تأكد من إعدادات Realtime Database.");
+            console.error(err);
         }
-      });
-    }
+        btn.innerText = "إرسال الفيديو إلى الموقع التاني";
+        btn.disabled = false;
+    });
 
-    // INCOMING BROADCAST HANDLER
-    function handleIncomingBroadcastMessage(broadcastData) {
-      const { chatId, targetPhone, isGroup, groupMembers, message } = broadcastData;
-
-      // Check if message belongs to this logged in user
-      let isRecipient = false;
-
-      if (isGroup) {
-        isRecipient = groupMembers && groupMembers.some(m => m.phone === currentUser.phone);
-      } else {
-        isRecipient = targetPhone === currentUser.phone;
-      }
-
-      if (!isRecipient) return;
-
-      // Find local chat or create
-      let localChat = chats.find(c => c.id === chatId || (!c.isGroup && c.targetPhone === message.senderPhone));
-
-      if (!localChat) {
-        localChat = {
-          id: chatId,
-          isGroup: isGroup,
-          name: isGroup ? 'مجموعة جديدة' : message.senderName,
-          targetPhone: message.senderPhone,
-          unreadCount: 0,
-          messages: []
-        };
-        chats.push(localChat);
-      }
-
-      localChat.messages.push(message);
-
-      if (activeChatId === localChat.id) {
-        renderMessages();
-      } else {
-        localChat.unreadCount = (localChat.unreadCount || 0) + 1;
-      }
-
-      playNotificationSound();
-      saveChats();
-      renderChatList();
-    }
-
-    // VOICE & FILE ATTACHMENTS
-    function toggleVoiceRecording() {
-      const btn = document.getElementById('voiceRecordBtn');
-      if (!isRecording) {
-        isRecording = true;
-        btn.classList.add('text-red-500', 'animate-pulse');
-        document.getElementById('messageInput').placeholder = 'جاري تسجيل الصوت... اضغط إرسال للإنهاء';
-      } else {
-        isRecording = false;
-        btn.classList.remove('text-red-500', 'animate-pulse');
-        document.getElementById('messageInput').placeholder = 'اكتب رسالتك هنا...';
-      }
-    }
-
-    function handleFileSelect(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      currentAttachment = file;
-      document.getElementById('attachmentPreview').classList.remove('hidden');
-      document.getElementById('attachFileName').innerText = file.name;
-    }
-
-    function cancelAttachment() {
-      currentAttachment = null;
-      document.getElementById('fileInput').value = '';
-      document.getElementById('attachmentPreview').classList.add('hidden');
-    }
-
-    function playVoiceSimulation(btn) {
-      playNotificationSound();
-      btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-      setTimeout(() => {
-        btn.innerHTML = '<i class="fa-solid fa-play"></i>';
-      }, 2000);
-    }
-
-    function addReaction(msgIndex, emoji) {
-      const chat = chats.find(c => c.id === activeChatId);
-      if (chat && chat.messages[msgIndex]) {
-        chat.messages[msgIndex].reaction = emoji;
-        saveChats();
-        renderMessages();
-      }
-    }
-
-    function clearCurrentChatHistory() {
-      if (confirm('هل أنت تأكد من مسح كافة الرسائل في هذه المحادثة؟')) {
-        const chat = chats.find(c => c.id === activeChatId);
-        if (chat) {
-          chat.messages = [];
-          saveChats();
-          renderMessages();
-          renderChatList();
+    onValue(ref(db, "videos"), (snapshot) => {
+        const list = document.getElementById("videos-list");
+        const raw = snapshot.val();
+        if (!raw) {
+            list.innerHTML = "<p style='color:var(--muted);'>لم يتم تسجيل أي فيديوهات بعد.</p>";
+            return;
         }
-      }
-    }
-
-    // MODAL OPEN/CLOSE HELPERS
-    function openAddContactModal() {
-      document.getElementById('addContactModal').classList.remove('hidden');
-    }
-
-    function openNewGroupModal() {
-      const container = document.getElementById('groupMembersList');
-      container.innerHTML = '';
-
-      if (contacts.length === 0) {
-        container.innerHTML = '<p class="text-mono-gray text-center p-2">لا توجد جهات اتصال مسجلة بعد.</p>';
-      } else {
-        contacts.forEach(c => {
-          container.innerHTML += `
-            <label class="flex items-center space-x-2 space-x-reverse cursor-pointer p-1 hover:bg-mono-hover rounded">
-              <input type="checkbox" class="group-member-cb rounded" data-name="${c.name}" data-phone="${c.phone}">
-              <span>${c.name} (${c.phone})</span>
-            </label>
-          `;
+        const entries = Object.entries(raw).sort((a, b) => (b[1].createdAt || "").localeCompare(a[1].createdAt || ""));
+        list.innerHTML = "";
+        entries.forEach(([id, v]) => {
+            const isPython = v.track === "python";
+            const badgeClass = isPython ? "badge-python" : "badge-godot";
+            const trackLabel = isPython ? "واجهة بايثون" : "واجهة الألعاب (Godot)";
+            const div = document.createElement("div");
+            div.className = "video-item";
+            div.innerHTML = `
+                <div>
+                    <span class="badge ${badgeClass}">${trackLabel}</span>
+                    <strong style="font-size:1.05rem;">${v.title}</strong>
+                    ${v.description ? `<p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">${v.description}</p>` : ""}
+                    <div style="color:var(--muted); font-size:0.82rem; margin-top:4px; word-break:break-all;">${v.originalUrl}</div>
+                </div>
+                <button class="btn-danger" onclick="deleteVideo('${id}')">حذف الفيديو</button>
+            `;
+            list.appendChild(div);
         });
-      }
+    });
 
-      document.getElementById('newGroupModal').classList.remove('hidden');
-    }
-
-    function openChatInfoModal() {
-      const chat = chats.find(c => c.id === activeChatId);
-      if (!chat) return;
-
-      const content = document.getElementById('infoModalContent');
-      content.innerHTML = '';
-
-      if (chat.isGroup) {
-        document.getElementById('infoModalTitle').innerText = 'تفاصيل المجموعة والأعضاء';
-        let membersListHtml = chat.members.map(m => `
-          <div class="flex justify-between items-center p-2 bg-mono-card border border-mono-border rounded">
-            <span class="font-bold">${m.name}</span>
-            <span class="font-mono text-mono-gray">${m.phone}</span>
-          </div>
-        `).join('');
-
-        content.innerHTML = `
-          <div><strong class="text-mono-gray">اسم المجموعة:</strong> ${chat.name}</div>
-          <div class="mt-2"><strong class="text-mono-gray">الأعضاء المسجلون (${chat.members.length}):</strong></div>
-          <div class="space-y-1.5 mt-2 max-h-48 overflow-y-auto">${membersListHtml}</div>
-        `;
-      } else {
-        document.getElementById('infoModalTitle').innerText = 'تفاصيل جهة الاتصال';
-        content.innerHTML = `
-          <div class="p-3 bg-mono-card border border-mono-border rounded space-y-2">
-            <div><strong class="text-mono-gray">الاسم:</strong> ${chat.name}</div>
-            <div><strong class="text-mono-gray">رقم الهاتف:</strong> <span class="font-mono">${chat.targetPhone || 'غير محدد'}</span></div>
-          </div>
-        `;
-      }
-
-      document.getElementById('chatInfoModal').classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-  </script>
+    window.deleteVideo = async (id) => {
+        if (confirm("هل أنت متأكد من حذف هذا الفيديو؟")) {
+            await remove(ref(db, `videos/${id}`));
+        }
+    };
+</script>
 </body>
 </html>
