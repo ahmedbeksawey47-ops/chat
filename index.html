@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل ورفع الفيديوهات | Costa Code </title>
+    <title>تسجيل ورفع الفيديوهات | Costa Code (الموقع الرابع)</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
         :root { --bg: #0b0f19; --card: #131b2e; --primary: #3b82f6; --accent: #06b6d4; --danger: #ef4444; --success: #10b981; --muted: #94a3b8; }
@@ -12,6 +12,7 @@
         .container { max-width: 950px; margin: auto; }
         #login-box { max-width: 400px; margin: 100px auto; background: var(--card); padding: 30px; border-radius: 16px; text-align: center; border: 1px solid #1e293b; }
         input, select, textarea { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; }
+        input[type="file"] { padding: 10px; background: #0b1220; }
         button { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 1rem; }
         .btn-primary { background: linear-gradient(45deg, var(--primary), var(--accent)); color: white; width: 100%; padding: 13px; }
         .btn-danger { background: var(--danger); color: white; padding: 7px 14px; font-size: 0.9rem; }
@@ -21,6 +22,9 @@
         .panel h2 { color: var(--accent); margin-bottom: 15px; font-size: 1.4rem; }
         label { display: block; margin-top: 8px; font-weight: 700; color: #e2e8f0; }
         .hint { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+        .mode-switch { display: flex; gap: 10px; margin: 10px 0 15px; flex-wrap: wrap; }
+        .mode-btn { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; padding: 8px 16px; border-radius: 8px; }
+        .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
         .video-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 15px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
         .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; margin-right: 6px; }
         .badge-python { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
@@ -37,25 +41,42 @@
 
 <div class="container" id="dashboard">
     <div class="header">
-        <h1>🎬 موقع تسجيل الفيديوهات (الموقع الرابع)</h1>
+        <h1>🎬 موقع تسجيل ورفع الفيديوهات (الموقع الرابع)</h1>
         <span style="color: var(--success); font-weight: 700;">● يرسل مباشرة إلى الموقع التاني</span>
     </div>
     <div class="panel">
-        <h2>➕ تسجيل فيديو جديد وتوجيهه للواجهة المناسبة</h2>
+        <h2>➕ إضافة فيديو وتوجيهه إلى الموقع التاني</h2>
         <form id="video-form">
             <label>اختر الواجهة التي سيظهر فيها الفيديو في الموقع التاني:</label>
             <select id="video-track" required>
                 <option value="python">واجهة بايثون (Python)</option>
                 <option value="godot">واجهة صناعة الألعاب (Godot)</option>
             </select>
+
             <label>عنوان المحاضرة / الدرس:</label>
             <input type="text" id="video-title" required placeholder="مثال: الحلقة 1 - أساسيات بايثون أو تحريك اللاعب في Godot">
-            <label>رابط الفيديو (YouTube أو Google Drive أو رابط مباشر):</label>
-            <div class="hint">يدعم روابط يوتيوب وروابط Google Drive وروابط MP4 المباشرة.</div>
-            <input type="url" id="video-url" required placeholder="https://www.youtube.com/watch?v=... أو https://youtu.be/...">
+
+            <label>طريقة إضافة الفيديو:</label>
+            <div class="mode-switch">
+                <button type="button" class="mode-btn active" id="mode-file-btn" onclick="setUploadMode('file')">💻 رفع ملف من الكمبيوتر</button>
+                <button type="button" class="mode-btn" id="mode-url-btn" onclick="setUploadMode('url')">🔗 لصق رابط (YouTube / Drive)</button>
+            </div>
+
+            <div id="file-mode-box">
+                <label>اختر ملف الفيديو من الكمبيوتر:</label>
+                <div class="hint">يدعم ملفات MP4 / WebM / MOV ويرفعها مباشرة إلى التخزين السحابي.</div>
+                <input type="file" id="video-file" accept="video/*">
+            </div>
+
+            <div id="url-mode-box" style="display:none;">
+                <label>رابط الفيديو (YouTube أو Google Drive أو رابط مباشر):</label>
+                <input type="url" id="video-url" placeholder="https://www.youtube.com/watch?v=... أو https://youtu.be/...">
+            </div>
+
             <label>وصف مختصر أو ملاحظات للطلاب (اختياري):</label>
             <textarea id="video-desc" rows="2" placeholder="مثال: التطبيق العملي المطلوب بعد مشاهدة الفيديو"></textarea>
-            <button type="submit" class="btn-primary" id="save-video-btn">إرسال الفيديو إلى الموقع التاني</button>
+
+            <button type="submit" class="btn-primary" id="save-video-btn">رفع وإرسال الفيديو إلى الموقع التاني</button>
         </form>
     </div>
     <div class="panel">
@@ -66,6 +87,12 @@
 
 <script>
     const ADMIN_PASSWORD = "costa2026";
+    // ⚠️ ضع بيانات Cloudinary الخاصة بك من لوحة التحكم
+    const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME";
+    const CLOUDINARY_UPLOAD_PRESET = "YOUR_UNSIGNED_PRESET";
+
+    let uploadMode = "file";
+
     function checkLogin() {
         if (document.getElementById("admin-pass").value === ADMIN_PASSWORD) {
             document.getElementById("login-box").style.display = "none";
@@ -74,12 +101,24 @@
             alert("كلمة المرور غير صحيحة!");
         }
     }
+
+    function setUploadMode(mode) {
+        uploadMode = mode;
+        document.getElementById("mode-file-btn").classList.toggle("active", mode === "file");
+        document.getElementById("mode-url-btn").classList.toggle("active", mode === "url");
+        document.getElementById("file-mode-box").style.display = mode === "file" ? "block" : "none";
+        document.getElementById("url-mode-box").style.display = mode === "url" ? "block" : "none";
+        document.getElementById("video-file").required = mode === "file";
+        document.getElementById("video-url").required = mode === "url";
+    }
+    setUploadMode("file");
 </script>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getDatabase, ref, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
+    // ⚠️ ضع باقي بيانات مشروعك من Firebase هنا
     const firebaseConfig = {
         apiKey: "YOUR_API_KEY",
         authDomain: "costa-code.firebaseapp.com",
@@ -92,6 +131,29 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+
+    async function uploadFileToCloudinary(file) {
+        if (CLOUDINARY_CLOUD_NAME === "YOUR_CLOUD_NAME" || CLOUDINARY_UPLOAD_PRESET === "YOUR_UNSIGNED_PRESET") {
+            throw new Error("MISSING_CLOUDINARY_CONFIG");
+        }
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`, {
+            method: "POST",
+            body: formData
+        });
+        if (!res.ok) {
+            throw new Error("CLOUDINARY_UPLOAD_FAILED");
+        }
+        const data = await res.json();
+        return {
+            type: "video",
+            embedUrl: data.secure_url,
+            originalUrl: data.secure_url
+        };
+    }
 
     function normalizeVideoUrl(rawUrl) {
         const url = rawUrl.trim();
@@ -112,15 +174,29 @@
     document.getElementById("video-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const btn = document.getElementById("save-video-btn");
-        btn.innerText = "جاري إرسال الفيديو...";
+        btn.innerText = uploadMode === "file" ? "جاري رفع الملف من الكمبيوتر..." : "جاري إرسال الفيديو...";
         btn.disabled = true;
 
         try {
             const track = document.getElementById("video-track").value;
             const title = document.getElementById("video-title").value.trim();
-            const rawUrl = document.getElementById("video-url").value.trim();
             const desc = document.getElementById("video-desc").value.trim();
-            const parsed = normalizeVideoUrl(rawUrl);
+            let parsed;
+
+            if (uploadMode === "file") {
+                const fileInput = document.getElementById("video-file");
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) {
+                    alert("اختر ملف فيديو من الكمبيوتر أولاً.");
+                    btn.innerText = "رفع وإرسال الفيديو إلى الموقع التاني";
+                    btn.disabled = false;
+                    return;
+                }
+                parsed = await uploadFileToCloudinary(file);
+            } else {
+                const rawUrl = document.getElementById("video-url").value.trim();
+                parsed = normalizeVideoUrl(rawUrl);
+            }
 
             await push(ref(db, "videos"), {
                 track,
@@ -133,12 +209,18 @@
             });
 
             document.getElementById("video-form").reset();
-            alert("تم تسجيل الفيديو بنجاح ووصل إلى الموقع التاني!");
+            setUploadMode(uploadMode);
+            alert("تم رفع الفيديو وإرساله إلى الموقع التاني بنجاح!");
         } catch (err) {
-            alert("حدث خطأ أثناء إرسال الفيديو، تأكد من إعدادات Realtime Database.");
+            if (err && err.message === "MISSING_CLOUDINARY_CONFIG") {
+                alert("أدخل CLOUDINARY_CLOUD_NAME و CLOUDINARY_UPLOAD_PRESET أولاً لتفعيل الرفع المباشر من الكمبيوتر.");
+            } else {
+                alert("حدث خطأ أثناء الرفع أو الحفظ، تأكد من إعدادات Cloudinary و Firebase.");
+            }
             console.error(err);
         }
-        btn.innerText = "إرسال الفيديو إلى الموقع التاني";
+
+        btn.innerText = "رفع وإرسال الفيديو إلى الموقع التاني";
         btn.disabled = false;
     });
 
